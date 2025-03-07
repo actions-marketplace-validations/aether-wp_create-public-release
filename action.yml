@@ -11,7 +11,6 @@ inputs:
     description: 'GitHub token for authentication'
     required: true
 
-
 runs:
   using: 'composite'
   steps:
@@ -40,10 +39,24 @@ runs:
         mv wp-cli.phar /usr/local/bin/wp
         wp package install wp-cli/dist-archive-command --allow-root
 
+    - name: Cache Composer dependencies  # ✅ Cache `vendor` folder
+      uses: actions/cache@v4
+      with:
+        path: vendor
+        key: composer-${{ hashFiles('**/composer.lock') }}
+        restore-keys: composer-
+
     - name: Install composer dependencies
       shell: bash
       run: |
         composer install -o -q --no-dev
+
+    - name: Cache npm dependencies  # ✅ Cache `node_modules`
+      uses: actions/cache@v4
+      with:
+        path: node_modules
+        key: npm-${{ hashFiles('**/package-lock.json') }}
+        restore-keys: npm-
 
     - name: Install npm dependencies
       shell: bash
@@ -53,12 +66,27 @@ runs:
     - name: Create distribution archive
       shell: bash
       run: |
-        wp dist-archive . ${{ inputs.name }}.zip --allow-root
+        pwd
+        ls -la
+        mkdir -p releases
+        ls -la
+        echo "Running: wp dist-archive . releases/${{ inputs.name }}.zip --allow-root"
+        wp dist-archive . releases/${{ inputs.name }}.zip --allow-root
+        ls -la
+        echo "Created zip at:"
+        realpath releases/${{ inputs.name }}.zip
+        echo "Releases directory:"
+        ls -la releases/
+
+    - name: List directory contents
+      shell: bash
+      run: ls -la
+
 
     - name: Release
       uses: softprops/action-gh-release@v1
       if: startsWith(github.ref, 'refs/tags/')
       with:
-        files: ${{ inputs.name }}.zip
+        files: releases/${{ inputs.name }}.zip
       env:
         GITHUB_TOKEN: ${{ inputs.token }} 
