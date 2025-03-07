@@ -3,6 +3,14 @@ description: 'Creates a distribution package for WordPress plugins/themes and at
 branding:
   icon: 'package'
   color: 'blue'
+inputs:
+  name:
+    description: 'Name of the release'
+    required: true
+  token:
+    description: 'GitHub token for authentication'
+    required: true
+
 
 runs:
   using: 'composite'
@@ -27,7 +35,7 @@ runs:
         wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
         chmod +x wp-cli.phar
         mv wp-cli.phar /usr/local/bin/wp
-        wp package install wp-cli/dist-archive-command
+        wp package install wp-cli/dist-archive-command --allow-root
 
     - name: Install composer dependencies
       shell: bash
