@@ -42,7 +42,7 @@ runs:
     - name: Create distribution archive
       shell: bash
       run: |
-        wp dist-archive . ${{ inputs.name }}.zip
+        wp dist-archive . ${{ inputs.name }}.zip --allow-root
 
     - name: Release
       uses: softprops/action-gh-release@v1
